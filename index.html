@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Idolamart">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Idolamart - Jual Pulsa & Kuota</title>
+  
+  <!-- ✅ FIREBASE SCRIPT -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  
+  <style>
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+          font-family: Arial, sans-serif;
+      }
+      body {
+          background: #ffffff;
+      }
+      .container {
+          max-width: 480px;
+          margin: 0 auto;
+          background: white;
+          min-height: 100vh;
+          padding-bottom: 90px;
+          position: relative;
+          z-index: 1;
+      }
+      
+      .sliderContainer {
+          width: 94%;
+          max-width: 450px;
+          height: 130px;
+          margin: 12px auto;
+          border-radius: 16px;
+          overflow: hidden;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+          position: relative;
+          background: #f0f9f4;
+          z-index: 2;
+      }
+
+      .sliderWrapper {
+          display: flex;
+          width: 400%;
+          height: 100%;
+          transition: transform 0.5s ease-in-out;
+      }
+
+      .slideItem {
+          width: 25%;
+          height: 100%;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+      }
+
+      .slideItem img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+      }
+
+      .sliderDots {
+          position: absolute;
+          bottom: 8px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 8px;
+      }
+
+      .dot {
+          width: 9px;
+          height: 9px;
+          border-radius: 50%;
+          background: rgba(0,0,0,0.2);
+          cursor: pointer;
+          transition: all 0.3s;
+      }
+      .dot.active {
+          background: #008060;
+          transform: scale(1.2);
+      }
+      
+      .marqueeContainer {
+          width: 94%;
+          margin: 10px auto;
+          overflow: hidden;
+          background: linear-gradient(90deg, #008060, #00a375);
+          color: white;
+          padding: 10px 0;
+          border-radius: 12px;
+      }
+
+      .marqueeWrapper {
+          display: flex;
+          white-space: nowrap;
+          overflow: hidden;
+      }
+
+      .marqueeText {
+          display: inline-block;
+          animation: marqueeLinear 20s linear infinite;
+      }
+
+      @keyframes marqueeLinear {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+      }
+
+      .titleSection {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 20px 24px 8px;
+          font-size: 20px;
+          font-weight: bold;
+      }
+  
+      .gridMenu {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 24px 8px;
+          padding: 20px 16px 30px;
+      }
+      .menuCard {
+          text-align: center;
+          cursor: pointer;
+          z-index: 10;
+          position: relative;
+      }
+      .menuCard:active {
+          transform: scale(0.96);
+      }
+      .menuIcon {
+          width: 65px;
+          height: 60px;
+          margin: 0 auto 8px;
+          background: #e8f5ee;
+          border-radius: 22px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+      }
+
+      .menuCard p {
+          font-size: 12px;
+          font-weight: 500;
+          color: #333;
+          margin-top: 4px;
+          line-height: 1.2;
+      }
+
+      .menuCard.smsTelp p {
+          font-size: 11px !important;
+          line-height: 1.1 !important;
+      }
+      
+      /* ✅ PERBAIKAN E-WALLET */
+      .ewalletGrid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin: 16px 0;
+      }
+      .ewalletItem {
+          padding: 16px 12px;
+          border: 2px solid #e0e0e0;
+          border-radius: 12px;
+          text-align: center;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          font-weight: 600;
+          font-size: 15px;
+          pointer-events: auto !important;
+          position: relative;
+          z-index: 10;
+          user-select: none;
+      }
+      .ewalletItem.gopay {
+          background-color: #007A33;
+          border-color: #006629;
+          color: white;
+      }
+      .ewalletItem.ovo {
+          background-color: #FF4E00;
+          border-color: #cc3e00;
+          color: white;
+      }
+      .ewalletItem.shopeepay {
+          background-color: #FF6700;
+          border-color: #e65c00;
+          color: white;
+      }
+      .ewalletItem.dana {
+          background-color: #0088CE;
+          border-color: #0070aa;
+          color: white;
+      }
+      .ewalletItem:active {
+          transform: scale(0.95);
+      }
+      .ewalletItem.pilih {
+          transform: scale(0.97);
+          box-shadow: 0 0 0 3px rgba(0,128,96,0.3);
+          border-width: 3px;
+          font-weight: bold;
+      }
+      .ewalletItem.gopay.pilih {
+          background-color: #00993c;
+          border-color: #004d1f;
+      }
+      .ewalletItem.ovo.pilih {
+          background-color: #ff6b2e;
+          border-color: #b33700;
+      }
+      .ewalletItem.shopeepay.pilih {
+          background-color: #ff8533;
+          border-color: #b34800;
+      }
+      .ewalletItem.dana.pilih {
+          background-color: #0099e6;
+          border-color: #005c8a;
+      }
+
+      .subMenuTagihan {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin: 16px 0;
+      }
+      .subMenuTagihanItem {
+          padding: 14px;
+          border: 2px solid #e0e0e0;
+          border-radius: 12px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          font-weight: 600;
+      }
+      .subMenuTagihanItem:hover {
+          background: #f0f9f4;
+          border-color: #008060;
+      }
+      
+      .bottomNav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          max-width: 480px;
+          margin: 0 auto;
+          background: #ffffff;
+          display: flex;
+          justify-content: space-around;
+          padding: 8px 0;
+          border-top: 1px solid #e8e8e8;
+          z-index: 99;
+          box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+      }
+      .navItem {
+          text-align: center;
+          cursor: pointer;
+          padding: 4px 8px;
+          border-radius: 8px;
+          transition: all 0.2s ease;
+      }
+      .navItem span {
+          font-size: 24px;
+          display: block;
+          line-height: 1;
+      }
+      .navItem p {
+          font-size: 12px;
+          margin-top: 4px;
+          color: #888;
+      }
+      .navItem.active p {
+          color: #008060;
+          font-weight: bold;
+      }
+      
+      .modal {
+          display: none;
+          position: fixed;
+          z-index: 999;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5);
+          overflow: auto;
+          align-items: center;
+          justify-content: center;
+          padding: 18px;
+      }
+      .modalBox, .modalKotak {
+          background: #fff;
+          width: 98%;
+          max-width: 450px;
+          max-height: 90vh;
+          overflow-y: auto;
+          border-radius: 20px;
+          padding: 24px;
+          box-sizing: border-box;
+      }
+      .modalBox h3, .modalKotak h2 {
+          text-align: center;
+          margin-bottom: 20px;
+      }
+      .pilihanPaketItem {
+          border: none;
+          border-radius: 12px;
+          padding: 16px 18px;
+          margin: 6px 0;
+          cursor: pointer;
+          background-color: #ffffff;
+          transition: all 0.2s ease;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      }
+      .pilihanPaketItem:hover {
+          background-color: #f8f8f8;
+      }
+      .pilihanPaketItem.pilih {
+          background: #e8f5f0;
+          border: 2px solid #008060;
+          font-weight: bold;
+      }
+
+      .namaPaketTebal {
+          font-size: 18px;
+          color: #333;
+          line-height: 1.3;
+          margin-bottom: 4px;
+      }
+      .kategoriKecil {
+          font-size: 13px;
+          color: #888;
+          margin-bottom: 8px;
+      }
+      .hargaBesarHijau {
+          font-size: 16px;
+          font-weight: bold;
+          color: #008060;
+      }
+      input, select, textarea {
+          width: 100%;
+          padding: 12px;
+          margin: 8px 0 14px;
+          border: 1px solid #ccc;
+          border-radius: 10px;
+          font-size: 15px;
+          box-sizing: border-box;
+      }
+      .boxNamaTerpilih {
+          padding: 12px;
+          background: #e0f7fa;
+          border-radius: 10px;
+          margin: 10px 0;
+          font-weight: bold;
+          font-size: 15px;
+      }
+      .btnDua {
+          display: flex;
+          gap: 10px;
+          margin-top: 16px;
+      }
+      button {
+          padding: 12px;
+          border: none;
+          border-radius: 10px;
+          font-weight: bold;
+          font-size: 15px;
+          color: white;
+          margin: 6px 0;
+          cursor: pointer;
+      }
+      .btnWa {
+          background-color: #25d366;
+          flex: 1;
+          padding: 12px 8px;
+          font-size: 14px;
+      }
+      .btnTutup, .btnKeluar {
+          background-color: #ef4444;
+          flex: 1;
+          padding: 12px 8px;
+          font-size: 14px;
+      }
+      .btnSimpan {
+          background-color: #008060;
+          color: white;
+          width: 100%;
+          padding: 12px;
+          font-size: 15px;
+      }
+      
+      .infoProduk {
+          background: #e3f2fd;
+          padding: 12px;
+          border-radius: 8px;
+          margin: 12px 0;
+          font-weight: bold;
+          color: #1565c0;
+          font-size: 15px;
+      }
+
+      textarea {
+          min-height: 100px;
+      }
+
+      .tombolGrup {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin-top: 20px;
+      }
+
+      label {
+          font-weight: bold;
+          margin-top: 14px;
+          display: block;
+          color: #444;
+          font-size: 15px;
+      }
+      
+      .rekapSection {
+          margin-bottom: 20px;
+      }
+      .rekapJudul {
+          font-size: 15px;
+          font-weight: bold;
+          color: #008080;
+          padding-bottom: 8px;
+          border-bottom: 2px solid #e0f2f1;
+          margin-bottom: 10px;
+      }
+      .rekapItem {
+          padding: 10px 0;
+          border-bottom: 1px dashed #eee;
+          font-size: 14px;
+      }
+      .rekapTotal {
+          padding: 10px;
+          background: #f0f9f6;
+          border-radius: 8px;
+          text-align: center;
+          font-weight: bold;
+          font-size: 15px;
+      }
+      .kosongText {
+          text-align: center;
+          color: #aaa;
+          padding: 30px 20px;
+          font-size: 15px;
+      }
+      
+      .infoCard {
+          background: linear-gradient(135deg, #e0f7fa, #e8f5ee);
+          border-radius: 14px;
+          padding: 24px 20px;
+          text-align: center;
+      }
+      .infoCard h4 {
+          font-size: 17px;
+          color: #006064;
+          margin-bottom: 12px;
+      }
+      .infoCard p {
+          font-size: 14px;
+          color: #444;
+          line-height: 1.6;
+          margin-bottom: 8px;
+      }
+      .waNumber {
+          font-size: 18px;
+          font-weight: bold;
+          color: #2563eb;
+          margin: 12px 0;
+      }
+      .hidden {
+          display: none !important;
+      }
+      
+      /* ✅ Pesan Simpan */
+      #pesanSimpan {
+          transition: all 0.3s ease;
+      }
+  </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ✅ SLIDER HEADER -->
+        <div class="sliderContainer">
+            <div class="sliderWrapper">
+                <div class="slideItem">
+                    <img src="https://i.imgur.com/giSpxOo.jpeg" alt="Header 1">
+                </div>
+                <div class="slideItem">
+                    <img src="https://i.imgur.com/cI0O8m0.jpeg" alt="Header 2">
+                </div>
+                <div class="slideItem">
+                    <img src="https://i.imgur.com/iBhs2id.jpeg" alt="Header 3">
+                </div>
+                <div class="slideItem">
+                    <img src="https://i.imgur.com/dQIs6m0.jpeg" alt="Header 1">
+                </div>
+            </div>
+            <div class="sliderDots">
+                <span class="dot active" id="dot0"></span>
+                <span class="dot" id="dot1"></span>
+                <span class="dot" id="dot2"></span>
+                <span class="dot" id="dot3"></span>
+            </div>
+        </div>
+
+        <!-- ✅ TEKS BERJALAN PROMO -->
+        <div class="marqueeContainer">
+            <div class="marqueeWrapper">
+                <div class="marqueeText">
+                    🔥 SELAMAT DATANG DI IDOLAMART — Pembayaran tagihan lebih mudah & Cepat!!! 🎉 Terima Pembayaran BPJS, Cicilan, Pulsa & Kuota Internet — Harga Termurah & Terpercaya!!! 🛒💖 
+                    &nbsp;&nbsp;&nbsp;&nbsp;🔥 SELAMAT DATANG DI IDOLAMART — Pembayaran lebih mudah & Cepat !!! 🎉 Terima pembayaran BPJS, Cicilan, Pulsa & Kuota Internet — Harga Termurah & Terpercaya!!! 🛒💖 
+                </div>
+            </div>
+        </div>
+        
+        <div class="titleSection">
+            <span>Best Seller</span>
+        </div>
+
+        <div class="gridMenu">
+            <div class="menuCard" onclick="bukaFormPesan('Pulsa Nasional')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/IldRfxk.png" alt="Pulsa Nasional" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Pulsa</p>
+            </div>
+
+            <div class="menuCard smsTelp" onclick="bukaFormPesan('Sms & Telp')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/XZcIvlu.png" alt="SMS & Telp" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>SMS & Telp</p>
+            </div>
+            <div class="menuCard" onclick="bukaFormPesan('e-Wallet')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/nmGS1Cm.png" alt="E-Wallet" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>e-Wallet</p>
+            </div>
+
+
+            <div class="menuCard" onclick="bukaFormPesan('Token PLN')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/t5l2Ymv.png" alt="Token PLN" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Token PLN</p>
+            </div>
+
+            <div class="menuCard" onclick="bukaFormPesan('Axis')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/qOFyohM.png" alt="Axis" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Axis</p>
+            </div>
+
+            <div class="menuCard" onclick="bukaFormPesan('Indosat')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/bQrIysZ.png" alt="Indosat" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Indosat</p>
+            </div>
+            <div class="menuCard" onclick="bukaFormPesan('Smartfren')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/romjTML.png" alt="Smartfren" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Smartfren</p>
+            </div>
+            <div class="menuCard" onclick="bukaFormPesan('Telkomsel')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/ppBsQHP.png" alt="Telkomsel" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Telkomsel</p>
+            </div>
+            <div class="menuCard" onclick="bukaFormPesan('Tri')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/cjKdPvg.png" alt="Tri" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Tri</p>
+            </div>
+            
+            <div class="menuCard" onclick="bukaFormPesan('XL')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/zFLMEbD.png" alt="XL" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>XL</p>
+            </div>
+            <div class="menuCard" onclick="bukaFormPesan('by.U')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/QqVJrvT.png" alt="by.U" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>by.U</p>
+            </div>
+            <div class="menuCard" onclick="bukaFormPesan('Digital')">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/qBIwEOI.png" alt="Digital" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Digital</p>
+            </div>
+            <div class="menuCard" onclick="bukaMenuTagihan()">
+                <div class="menuIcon">
+                    <img src="https://i.imgur.com/2FqgFTM.png" alt="Bayar Tagihan" style="width:100%; height:100%; object-fit:contain; border-radius:22px;">
+                </div>
+                <p>Bayar Tagihan</p>
+            </div>
+        </div>
+
+    <!-- ✅ MODAL MENU TAGIHAN -->
+    <div id="modalMenuTagihan" class="modal">
+        <div class="modalBox">
+            <h3>📋 PILIH JENIS TAGIHAN</h3>
+            <div class="subMenuTagihan">
+                <div class="subMenuTagihanItem" onclick="pilihJenisTagihan('Cicilan')">
+                    💳 Cicilan Bulanan<br>
+                    <small style="color:#888;">Multi Finance, Kredit Online dll</small>
+                </div>
+                <div class="subMenuTagihanItem" onclick="pilihJenisTagihan('BPJS')">
+                    🏥 BPJS Kesehatan<br>
+                    <small style="color:#888;">Pembayaran Iuran BPJS</small>
+                </div>
+            </div>
+            <button class="btnTutup" onclick="tutupModalMenuTagihan()" style="margin-top:16px;">❌ KEMBALI</button>
+        </div>
+    </div>
+
+    <!-- ✅ MODAL FORM TAGIHAN -->
+    <div id="modalFormTagihan" class="modal">
+        <div class="modalBox">
+            <h3 id="judulTagihan"></h3>
+            
+            <div id="formCicilan">
+                <label>📝 Nama Perusahaan / Layanan :</label>
+                <input id="namaPerusahaan" type="text" placeholder="Contoh: Adira / Akulaku dll">
+                
+                <label>📄 Nomor Kontrak / Pelanggan :</label>
+                <input id="noKontrak" type="text" placeholder="Masukkan nomor kontrak">
+            </div>
+            
+            <div id="formBPJS" class="hidden">
+                <label>🏥 Nomor Peserta BPJS :</label>
+                <input id="noBPJS" type="text" placeholder="Masukkan nomor peserta BPJS">
+            </div>
+            
+            <h4>✅ SILAKAN PILIH PAKET :</h4>
+            <div id="wadahPilihanPaketTagihan"></div>
+            <input type="hidden" id="paketTagihanYangDipilih" value="">
+            
+            <label>Catatan Pesanan :</label>
+            <textarea id="catatanTagihan" rows="3" placeholder="Tulis catatan tambahan"></textarea>
+            
+            <div class="btnDua">
+                <button class="btnWa" onclick="kirimTagihanKeWA()">📤 KIRIM KE WA ADMIN</button>
+                <button class="btnTutup" onclick="tutupModalFormTagihan()">❌ TUTUP</button>
+            </div>
+        </div>
+    </div>
+
+<!-- MODAL PESAN -->
+<div id="modalPesan" class="modal">
+    <div class="modalBox">
+        <h3 id="judulProduk"></h3>
+        <label>Nomor HP Tujuan :</label>
+        <input id="noTujuan" type="tel" placeholder="08xxxxxxxxxx">
+        <h4>✅ SILAKAN PILIH PAKET :</h4>
+        <div id="wadahPilihanPaket"></div>
+        <input type="hidden" id="paketYangDipilih" value="">
+        
+        <!-- ✅ E-WALLET BAGIAN -->
+        <div id="bagianEwallet" style="display: none;">
+            <h4>💰 PILIH METODE PEMBAYARAN :</h4>
+            <div id="wadahEwallet" class="ewalletGrid">
+                <div class="ewalletItem gopay" onclick="pilihEwallet('GoPay', this)">💳 GoPay</div>
+                <div class="ewalletItem ovo" onclick="pilihEwallet('OVO', this)">💳 OVO</div>
+                <div class="ewalletItem shopeepay" onclick="pilihEwallet('ShopeePay', this)">🛒 ShopeePay</div>
+                <div class="ewalletItem dana" onclick="pilihEwallet('DANA', this)">💰 DANA</div>
+            </div>
+        </div>
+
+        <input type="hidden" id="metodeBayar" value="">
+        
+        <label>Catatan Pesanan :</label>
+        <textarea id="catatanPesan" rows="3" placeholder="Tulis catatan tambahan"></textarea>
+        <div class="btnDua">
+            <button class="btnWa" onclick="kirimKeWaAdmin()">📤 Bayar via WA</button>
+            <button class="btnTutup" onclick="tutupModalPesan()">❌ TUTUP</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PASSWORD ADMIN -->
+<div id="modalPasswordAdmin" class="modal">
+    <div class="modalBox">
+        <h3>🔐 MASUK ADMIN</h3>
+        <label>Kata Sandi Admin :</label>
+        <input id="inputSandiAdmin" type="password" placeholder="Masukkan kata sandi">
+        <div class="btnDua">
+            <button class="btnSimpan" onclick="cekSandiAdmin()">✅ MASUK</button>
+            <button class="btnTutup" onclick="tutupModalSandi()">❌ BATAL</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT HARGA -->
+<div id="modalEditHarga" class="modal">
+    <div class="modalKotak">
+        <h2>⚙️ EDIT DAFTAR PAKET PRODUK</h2>
+        
+        <label>Pilih Produk :</label>
+        <select id="selectProdukEdit" onchange="tampilNamaProdukTerpilih()">
+        </select>
+        
+        <div class="infoProduk">
+            📦 Produk Terpilih: <span id="namaProdukTerpilih"></span>
+        </div>
+        
+        <label>✏️ ISI DAFTAR PAKET (FORMAT: Nama Paket | Kategori | Harga, SATU BARIS SATU PAKET):</label>
+        <textarea id="inputHargaBaru" rows="8" placeholder="Contoh: Pulsa 5.000 | Pulsa Nasional | Rp 5.500"></textarea>
+        
+        <!-- ✅ PESAN NOTIFIKASI SIMPAN -->
+        <div id="pesanSimpan" style="display:none; padding:12px; border-radius:8px; margin:10px 0; text-align:center; font-weight:bold;"></div>
+
+        <div class="tombolGrup">
+            <button onclick="simpanHargaKeFirebase()" class="btnSimpan">💾 SIMPAN KE FIREBASE</button>
+            <button onclick="tutupModalEditHarga()" class="btnKeluar">❌ KELUAR</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TRANSAKSI -->
+<div id="modalTransaksi" class="modal">
+    <div class="modalBox">
+        <h3>📋 RIWAYAT TRANSAKSI</h3>
+        <div id="daftarTransaksi"></div>
+        <div class="btnDua" style="margin-top:16px;">
+            <button class="btnTutup" onclick="tutupModalTransaksi()">❌ TUTUP</button>
+            <button class="btnWa" onclick="hapusSemuaTransaksi()">🗑️ HAPUS SEMUA</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL REKAP -->
+<div id="modalRekap" class="modal">
+    <div class="modalBox">
+        <h3>📊 REKAP PEMBELIAN</h3>
+        
+        <div class="rekapSection">
+            <div class="rekapJudul">📅 HARI INI</div>
+            <div id="rekapHariIni"></div>
+        </div>
+        
+        <div class="rekapSection">
+            <div class="rekapJudul">📆 MINGGU INI</div>
+            <div id="rekapMingguIni"></div>
+        </div>
+        
+        <div class="rekapSection">
+            <div class="rekapJudul">🗓️ BULAN LALU</div>
+            <div id="rekapBulanLalu"></div>
+        </div>
+        
+        <button class="btnTutup" onclick="tutupModalRekap()">❌ TUTUP</button>
+    </div>
+</div>
+
+<!-- MODAL INFORMASI -->
+<div id="modalInformasi" class="modal">
+    <div class="modalBox">
+        <h3>ℹ️ INFORMASI</h3>
+        <div class="infoCard">
+            <h4>💻 JASA PEMBUATAN APLIKASI</h4>
+            <p>Butuh aplikasi untuk usaha atau kebutuhan pribadi? Kami siap membantu membuatkan aplikasi sesuai kebutuhan Anda!</p>
+            <p>📱 Hubungi Admin :</p>
+            <div class="waNumber">0858 9223 2427</div>
+            <button class="btnWa" onclick="window.open('https://wa.me/6285892232427','_blank')">💬 CHAT VIA WHATSAPP</button>
+        </div>
+        <button class="btnTutup" onclick="tutupModalInformasi()" style="margin-top:16px;">❌ TUTUP</button>
+    </div>
+</div>
+
+<!-- NAVIGASI BAWAH -->
+<div class="bottomNav">
+    <div class="navItem active">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5z" fill="#008060"/>
+        </svg>
+        <p>Home</p>
+    </div>
+    <div class="navItem" onclick="bukaModalTransaksi()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" fill="#666"/>
+        </svg>
+        <p>Transaksi</p>
+    </div>
+    <div class="navItem" onclick="bukaModalRekap()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z" fill="#666"/>
+        </svg>
+        <p>Rekap</p>
+    </div>
+    <div class="navItem" onclick="bukaModalInformasi()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" fill="#666"/>
+        </svg>
+        <p>Informasi</p>
+    </div>
+   <div class="navItem" onclick="bukaModalSandi()">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="#666"/>
+            </svg>
+            <p>Menu admin</p>
+        </div>
+    </div>
+<script>
+// ✅ KONFIGURASI FIREBASE
+const firebaseConfig = {
+   apiKey: "AIzaSyB5JkcaN_wDVpKDiaS3aGi6PhILONg8zmU",
+   authDomain: "order-pulsa2.firebaseapp.com",
+   databaseURL: "https://order-pulsa2-default-rtdb.asia-southeast1.firebasedatabase.app/",
+   projectId: "order-pulsa2",
+   storageBucket: "order-pulsa2.firebasestorage.app",
+   messagingSenderId: "375068741244",
+   appId: "1:375068741244:web:b092aca7927338b20e03f9"
+};
+// 🔑 INI PENTING — JANGAN DILUPAKAN!
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+console.log("✅ Firebase siap:", database);
+console.log("✅ databaseURL:", firebaseConfig.databaseURL);
+
+
+let produkSekarang = "";
+let jenisTagihanSekarang = "";
+let transaksi = JSON.parse(localStorage.getItem("transaksi")) || [];
+
+// ✅ DATA HARGA DEFAULT
+let dataHargaDefault = {
+    "Pulsa Nasional": [
+        "Pulsa 5.000 | Pulsa Nasional | Rp 8.000",
+        "Pulsa 10.000 | Pulsa Nasional | Rp 14.000",
+        "Pulsa 15.000 | Pulsa Nasional | Rp 20.000",
+        "Pulsa 20.000 | Pulsa Nasional | Rp 25.000",
+        "Pulsa 25.000 | Pulsa Nasional | Rp 30.000"
+    ],
+    "Sms & Telp": [
+        "Paket Telpon Sesama Indosat | Unlimited 30 Hari | Rp 15.000"
+    ],
+    "e-Wallet": [
+        "Top Up Saldo | Pilih Metode | Sesuai Nominal"
+    ],
+    "Token PLN": [
+        "Token PLN 20.000 | Token Listrik | Rp 25.000"
+    ],
+    "Axis": [
+        "Axis 1GB 3 Hari | Paket Data | Rp 5.000",
+        "Axis 3GB 7 Hari | Paket Data | Rp 15.000"
+    ],
+    "Indosat": [
+        "Indosat 2GB 7 Hari | Paket Data | Rp 15.000",
+        "Indosat 8GB 30 Hari | Paket Data | Rp 40.000"
+    ],
+    "Smartfren": [
+        "Smartfren 7GB 7 Hari | Paket Data | Rp 20.000"
+    ],
+    "Telkomsel": [
+        "Telkomsel 1GB 7 Hari | Paket Data | Rp 10.000",
+        "Telkomsel 10GB 30 Hari | Paket Data | Rp 40.000"
+    ],
+    "Tri": [
+        "Tri 4GB 7 Hari | Paket Data | Rp 15.000",
+        "Tri 12GB 30 Hari | Paket Data | Rp 27.000"
+    ],
+    "XL": [
+        "XL 5GB 7 Hari | Paket Data | Rp 15.000"
+    ],
+    "by.U": [
+        "by.U 10GB 30 Hari | Paket Data | Rp 15.000"
+    ],
+    "Digital": [
+        "Voucher Game | Sesuai Pilihan | Harga Sesuai"
+    ],
+    "Cicilan": [
+        "Cicilan Bulanan | Pembayaran Cicilan | Sesuai Tagihan"
+    ],
+    "BPJS": [
+        "Iuran BPJS Per Bulan | BPJS Kesehatan | Rp 50.000"
+    ]
+};
+
+// ✅ INISIALISASI DATA
+let dataHarga = JSON.parse(localStorage.getItem("dataHarga")) || JSON.parse(JSON.stringify(dataHargaDefault));
+
+// ✅ MEMUAT DATA DARI FIREBASE
+database.ref("dataHarga").on("value", function(snapshot) {
+    if(snapshot.exists()) {
+        dataHarga = snapshot.val();
+        localStorage.setItem("dataHarga", JSON.stringify(dataHarga));
+        console.log("✅ Data dimuat dari Firebase");
+    } else {
+        console.log("ℹ️ Belum ada data di Firebase, menggunakan data default");
+    }
+}, function(error) {
+    console.error("❌ Error baca data:", error);
+});
+
+
+// ✅ SLIDER OTOMATIS
+let slideIndex = 0;
+function geserSlider() {
+    slideIndex++;
+    if(slideIndex > 3) slideIndex = 0;
+    document.querySelector(".sliderWrapper").style.transform = "translateX(-" + (slideIndex * 25) + "%)";
+    document.querySelectorAll(".dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === slideIndex);
+    });
+}
+setInterval(geserSlider, 3000);
+
+// ✅ BUKA FORM PESAN
+function bukaFormPesan(produk) {
+    produkSekarang = produk;
+    document.getElementById("judulProduk").innerText = produk;
+    document.getElementById("modalPesan").style.display = "flex";
+    document.getElementById("noTujuan").value = "";
+    document.getElementById("catatanPesan").value = "";
+    document.getElementById("paketYangDipilih").value = "";
+    document.querySelectorAll(".pilihanPaketItem").forEach(e=>e.classList.remove("pilih"));
+    document.getElementById("metodeBayar").value = "";
+    document.querySelectorAll(".ewalletItem").forEach(e=>e.classList.remove("pilih"));
+    
+    if(produk === "e-Wallet") {
+        document.getElementById("bagianEwallet").style.display = "block";
+    } else {
+        document.getElementById("bagianEwallet").style.display = "none";
+    }
+    tampilkanPaket();
+}
+
+function tutupModalPesan() {
+    document.getElementById("modalPesan").style.display = "none";
+}
+
+// ✅ MENU TAGIHAN
+function bukaMenuTagihan() {
+    document.getElementById("modalMenuTagihan").style.display = "flex";
+}
+
+function tutupModalMenuTagihan() {
+    document.getElementById("modalMenuTagihan").style.display = "none";
+}
+
+function pilihJenisTagihan(jenis) {
+    jenisTagihanSekarang = jenis;
+    document.getElementById("judulTagihan").innerText = "📋 " + jenis;
+    document.getElementById("modalMenuTagihan").style.display = "none";
+    document.getElementById("modalFormTagihan").style.display = "flex";
+    
+    if(jenis === "Cicilan") {
+        document.getElementById("formCicilan").classList.remove("hidden");
+        document.getElementById("formBPJS").classList.add("hidden");
+    } else if(jenis === "BPJS") {
+        document.getElementById("formCicilan").classList.add("hidden");
+        document.getElementById("formBPJS").classList.remove("hidden");
+    }
+    tampilkanPaketTagihan();
+}
+
+function tutupModalFormTagihan() {
+    document.getElementById("modalFormTagihan").style.display = "none";
+}
+
+// ✅ TAMPILKAN PILIHAN PAKET
+function tampilkanPaket() {
+    let wadah = document.getElementById("wadahPilihanPaket");
+    wadah.innerHTML = "";
+    let listPaket = dataHarga[produkSekarang] || [];
+    
+    listPaket.forEach(function(paket) {
+        let bagian = paket.split(" | ");
+        let namaPaket = bagian[0] || "";
+        let kategori = bagian[1] || "";
+        let harga = bagian[2] || "";
+        
+        let div = document.createElement("div");
+        div.className = "pilihanPaketItem";
+        div.onclick = function() {
+            document.querySelectorAll(".pilihanPaketItem").forEach(e=>e.classList.remove("pilih"));
+            div.classList.add("pilih");
+            document.getElementById("paketYangDipilih").value = paket;
+        };
+        div.innerHTML = `
+            <div class="namaPaketTebal">${namaPaket}</div>
+            <div class="kategoriKecil">${kategori}</div>
+            <div class="hargaBesarHijau">${harga}</div>
+        `;
+        wadah.appendChild(div);
+    });
+}
+
+function tampilkanPaketTagihan() {
+    let wadah = document.getElementById("wadahPilihanPaketTagihan");
+    wadah.innerHTML = "";
+    let listPaket = dataHarga[jenisTagihanSekarang] || [];
+    
+    listPaket.forEach(function(paket) {
+        let bagian = paket.split(" | ");
+        let namaPaket = bagian[0] || "";
+        let kategori = bagian[1] || "";
+        let harga = bagian[2] || "";
+        
+        let div = document.createElement("div");
+        div.className = "pilihanPaketItem";
+        div.onclick = function() {
+            document.querySelectorAll(".pilihanPaketItem").forEach(e=>e.classList.remove("pilih"));
+            div.classList.add("pilih");
+            document.getElementById("paketTagihanYangDipilih").value = paket;
+        };
+        div.innerHTML = `
+            <div class="namaPaketTebal">${namaPaket}</div>
+            <div class="kategoriKecil">${kategori}</div>
+            <div class="hargaBesarHijau">${harga}</div>
+        `;
+        wadah.appendChild(div);
+    });
+}
+
+// ✅ PILIH E-WALLET - DIPERBAIKI
+function pilihEwallet(nama, elemen) {
+    document.querySelectorAll(".ewalletItem").forEach(e=>e.classList.remove("pilih"));
+    elemen.classList.add("pilih");
+    document.getElementById("metodeBayar").value = nama;
+    console.log("✅ Metode bayar dipilih:", nama);
+}
+
+// ✅ KIRIM PESAN KE WA
+function kirimKeWaAdmin() {
+    let noTujuan = document.getElementById("noTujuan").value.trim();
+    let paketDipilih = document.getElementById("paketYangDipilih").value;
+    let catatan = document.getElementById("catatanPesan").value.trim();
+    let metodeBayar = document.getElementById("metodeBayar").value;
+    
+    if(!noTujuan && produkSekarang !== "e-Wallet") {
+        alert("⚠️ Masukkan nomor HP tujuan terlebih dahulu!");
+        return;
+    }
+    if(!paketDipilih) {
+        alert("⚠️ Pilih paket terlebih dahulu!");
+        return;
+    }
+    if(produkSekarang === "e-Wallet" && !metodeBayar) {
+        alert("⚠️ Pilih metode pembayaran terlebih dahulu!");
+        return;
+    }
+    
+    let bagian = paketDipilih.split(" | ");
+    let namaPaket = bagian[0] || "";
+    let kategori = bagian[1] || "";
+    let harga = bagian[2] || "";
+    
+    let pesan = `📦 *PESANAN IDOLAMART*%0A`;
+    pesan += `🛒 Produk : ${produkSekarang}%0A`;
+    if(noTujuan) pesan += `📱 No Tujuan : ${noTujuan}%0A`;
+    pesan += `✅ Paket : ${namaPaket}%0A`;
+    pesan += `💰 Harga : ${harga}%0A`;
+    
+    if(produkSekarang === "e-Wallet") {
+        pesan += `💳 Metode Bayar : ${metodeBayar}%0A`;
+    }
+    if(catatan) {
+        pesan += `📝 Catatan : ${catatan}%0A`;
+    }
+    
+    let linkWA = "https://wa.me/6285892232427?text=" + pesan;
+    window.open(linkWA, "_blank");
+    
+    transaksi.push({
+        tanggal: new Date().toLocaleString(),
+        produk: produkSekarang,
+        noTujuan: noTujuan || "-",
+        paket: namaPaket,
+        harga: harga
+    });
+    localStorage.setItem("transaksi", JSON.stringify(transaksi));
+    
+    tutupModalPesan();
+}
+
+// ✅ KIRIM TAGIHAN KE WA
+function kirimTagihanKeWA() {
+    let paketDipilih = document.getElementById("paketTagihanYangDipilih").value;
+    let catatan = document.getElementById("catatanTagihan").value.trim();
+    
+    if(!paketDipilih) {
+        alert("⚠️ Pilih paket terlebih dahulu!");
+        return;
+    }
+    
+    let bagian = paketDipilih.split(" | ");
+    let namaPaket = bagian[0] || "";
+    let kategori = bagian[1] || "";
+    let harga = bagian[2] || "";
+    
+    let pesan = `📦 *PESANAN TAGIHAN IDOLAMART*%0A`;
+    pesan += `🛒 Jenis Tagihan : ${jenisTagihanSekarang}%0A`;
+    
+    if(jenisTagihanSekarang === "Cicilan") {
+        let namaPerusahaan = document.getElementById("namaPerusahaan").value.trim();
+        let noKontrak = document.getElementById("noKontrak").value.trim();
+        if(!namaPerusahaan || !noKontrak) {
+            alert("⚠️ Lengkapi data perusahaan dan nomor kontrak!");
+            return;
+        }
+        pesan += `🏢 Perusahaan : ${namaPerusahaan}%0A`;
+        pesan += `📄 Nomor Kontrak : ${noKontrak}%0A`;
+    }
+    if(jenisTagihanSekarang === "BPJS") {
+        let noBPJS = document.getElementById("noBPJS").value.trim();
+        if(!noBPJS) {
+            alert("⚠️ Masukkan nomor peserta BPJS!");
+            return;
+        }
+        pesan += `🏥 Nomor Peserta BPJS : ${noBPJS}%0A`;
+    }
+    
+    pesan += `✅ Paket : ${namaPaket}%0A`;
+    pesan += `💰 Harga : ${harga}%0A`;
+    
+    if(catatan) {
+        pesan += `📝 Catatan : ${catatan}%0A`;
+    }
+    
+    let linkWA = "https://wa.me/6285892232427?text=" + pesan;
+    window.open(linkWA, "_blank");
+    
+    transaksi.push({
+        tanggal: new Date().toLocaleString(),
+        produk: "Tagihan - " + jenisTagihanSekarang,
+        noTujuan: "-",
+        paket: namaPaket,
+        harga: harga
+    });
+    localStorage.setItem("transaksi", JSON.stringify(transaksi));
+    
+    tutupModalFormTagihan();
+}
+
+// ✅ ADMIN - KATA SANDI
+function bukaModalSandi() {
+    document.getElementById("modalPasswordAdmin").style.display = "flex";
+}
+
+function tutupModalSandi() {
+    document.getElementById("modalPasswordAdmin").style.display = "none";
+    document.getElementById("inputSandiAdmin").value = "";
+}
+
+function cekSandiAdmin() {
+    let sandi = document.getElementById("inputSandiAdmin").value.trim();
+    if(sandi === "admin123") {
+        tutupModalSandi();
+        bukaModalEditHarga();
+    } else {
+        alert("❌ Kata sandi salah!");
+    }
+}
+
+// ✅ EDIT HARGA
+function bukaModalEditHarga() {
+    document.getElementById("modalEditHarga").style.display = "flex";
+    isiSelectProdukEdit();
+}
+
+function tutupModalEditHarga() {
+    document.getElementById("modalEditHarga").style.display = "none";
+}
+
+function isiSelectProdukEdit() {
+    let select = document.getElementById("selectProdukEdit");
+    select.innerHTML = "";
+    for(let namaProduk in dataHarga) {
+        let option = document.createElement("option");
+        option.value = namaProduk;
+        option.innerText = namaProduk;
+        select.appendChild(option);
+    }
+    tampilNamaProdukTerpilih();
+}
+
+function tampilNamaProdukTerpilih() {
+    let nama = document.getElementById("selectProdukEdit").value;
+    document.getElementById("namaProdukTerpilih").innerText = nama;
+    document.getElementById("inputHargaBaru").value = dataHarga[nama].join("\n");
+}
+
+// ✅ SIMPAN KE FIREBASE - LENGKAP
+function simpanHargaKeFirebase() {
+    const namaProduk = document.getElementById("selectProdukEdit").value;
+    const isiTextarea = document.getElementById("inputHargaBaru").value;
+    const pesanBox = document.getElementById("pesanSimpan");
+    
+    pesanBox.style.display = "none";
+    
+    // Validasi isi tidak boleh kosong
+    if (!isiTextarea.trim()) {
+        pesanBox.style.display = "block";
+        pesanBox.style.background = "#ffebee";
+        pesanBox.style.color = "#c62828";
+        pesanBox.textContent = "❌ Gagal: Isi daftar paket tidak boleh kosong!";
+        return;
+    }
+    
+    // Proses data
+    const arrayPaket = isiTextarea.split("\n").filter(baris => baris.trim() !== "");
+    dataHarga[namaProduk] = arrayPaket;
+    
+    // Simpan ke LocalStorage dulu
+    localStorage.setItem("dataHarga", JSON.stringify(dataHarga));
+    
+    // Tampilkan status: Sedang menyimpan
+    pesanBox.style.display = "block";
+    pesanBox.style.background = "#fff3e0";
+    pesanBox.style.color = "#e65100";
+    pesanBox.textContent = "⏳ Sedang menyimpan ke Firebase...";
+    
+    // Cek apakah Firebase terhubung
+    if (typeof database === "undefined") {
+        pesanBox.style.background = "#ffebee";
+        pesanBox.style.color = "#c62828";
+        pesanBox.textContent = "❌ Firebase belum terhubung! Cek koneksi internet & konfigurasi";
+        return;
+    }
+    
+    // Simpan ke Firebase dengan .then() dan .catch()
+    database.ref("dataHarga").set(dataHarga)
+    .then(() => {
+        // ✅ BERHASIL
+        pesanBox.style.background = "#e8f5e9";
+        pesanBox.style.color = "#2e7d32";
+        pesanBox.textContent = "✅ BERHASIL DISIMPAN KE FIREBASE!";
+        console.log("✅ Data berhasil disimpan ke Firebase");
+        
+        setTimeout(() => {
+            pesanBox.style.display = "none";
+        }, 3000);
+    })
+    .catch((error) => {
+        // ❌ GAGAL
+        pesanBox.style.background = "#ffebee";
+        pesanBox.style.color = "#c62828";
+        pesanBox.textContent = "❌ Gagal: " + error.message;
+        console.error("❌ Error:", error);
+    });
+}
+
+
+// ✅ RIWAYAT TRANSAKSI
+function bukaModalTransaksi() {
+    document.getElementById("modalTransaksi").style.display = "flex";
+    tampilkanTransaksi();
+}
+
+function tutupModalTransaksi() {
+    document.getElementById("modalTransaksi").style.display = "none";
+}
+
+function tampilkanTransaksi() {
+    let wadah = document.getElementById("daftarTransaksi");
+    if(transaksi.length === 0) {
+        wadah.innerHTML = `<div class="kosongText">Belum ada transaksi 😊</div>`;
+        return;
+    }
+    wadah.innerHTML = "";
+    transaksi.slice().reverse().forEach(function(trx) {
+        wadah.innerHTML += `
+        <div style="padding:12px; border-bottom:1px solid #eee;">
+            <strong>${trx.tanggal}</strong><br>
+            🛒 ${trx.produk}<br>
+            📱 ${trx.noTujuan}<br>
+            ✅ ${trx.paket}<br>
+            💰 ${trx.harga}
+        </div>
+        `;
+    });
+}
+
+function hapusSemuaTransaksi() {
+    if(confirm("🗑️ Yakin ingin menghapus SEMUA riwayat transaksi?")) {
+        transaksi = [];
+        localStorage.setItem("transaksi", JSON.stringify(transaksi));
+        tampilkanTransaksi();
+    }
+}
+
+// ✅ REKAP
+function bukaModalRekap() {
+    document.getElementById("modalRekap").style.display = "flex";
+}
+
+function tutupModalRekap() {
+    document.getElementById("modalRekap").style.display = "none";
+}
+
+// ✅ INFORMASI
+function bukaModalInformasi() {
+    document.getElementById("modalInformasi").style.display = "flex";
+}
+
+function tutupModalInformasi() {
+    document.getElementById("modalInformasi").style.display = "none";
+}
+
+// ✅ TUTUP MODAL SAAT KLIK DI LUAR
+window.onclick = function(event) {
+    document.querySelectorAll(".modal").forEach(function(modal) {
+        if(event.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+}
+</script>
+</body>
+</html>
